@@ -5,7 +5,6 @@ from pandas import Series
 from qdrant_client.http.models import Distance,VectorParams,SparseVectorParams,Modifier
 from langchain_core.documents import Document
 from qdrant_client.http.models import Field,Filter,FieldCondition,Match,MatchValue,MatchAny
-import pandas as pd
 from langchain_core.output_parsers import StrOutputParser
 from langchain_community.cross_encoders import HuggingFaceCrossEncoder
 from langchain_classic.retrievers import ContextualCompressionRetriever
@@ -32,7 +31,7 @@ class DocumentRetriever:
 
  def __init__(self,client,vector_store):
   self.client=client
-  self.vector_store:QdrantVectorStore=vector_store
+  self.vector_store=vector_store
          
  
  def hybrid_search(self,user:User,search_query:str)->list[Document]:

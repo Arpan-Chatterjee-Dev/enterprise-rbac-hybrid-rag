@@ -89,3 +89,5 @@ class DocumentIngestor:
         return self.create_embedding(self.customized_chunk_texts)
     except Exception as e:
         print("Error occurred during document ingestion",e)
+
+ 
