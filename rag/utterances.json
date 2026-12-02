@@ -1,0 +1,46 @@
+{
+  "sql_rag": {
+    "contracts": [
+      "Show me all contracts",
+      "Find contracts with Dhruva Chemicals",
+      "What contracts do we have with Quanta Instruments?",
+      "Which contracts are currently active?",
+      "What is the total value of all contracts?",
+      "Which contracts are expiring in 2027?"
+    ],
+    "litigation": [
+      "Show me all litigation cases",
+      "Find details of case CASE-2025-003",
+      "Which litigation cases are currently open?",
+      "What is the total claim amount across all cases?",
+      "Which cases have upcoming hearings?"
+    ]
+  },
+  "vector_rag": {
+    "legal_requests_and_escalation": [
+      "How do I raise a legal request and why shouldn't I use email?",
+      "What is the standard and urgent turnaround time for a contract review?",
+      "When should I escalate a matter to the General Counsel?"
+    ],
+    "privilege_and_confidentiality": [
+      "What does attorney-client privilege mean and how can it be waived?",
+      "How do ethical walls work on sensitive matter teams?",
+      "Why can't I access files for a restricted legal matter?"
+    ],
+    "retention_and_holds": [
+      "What is a legal hold and what must I do when I receive one?",
+      "How long are executed contracts and litigation files retained?",
+      "Does a legal hold override normal document deletion schedules?"
+    ],
+    "data_protection_and_compliance": [
+      "What are Veridian's obligations as a Data Fiduciary under the DPDP Act?",
+      "What are the red flags under the Anti-Bribery and Corruption Policy?",
+      "What counts as unpublished price-sensitive information (UPSI)?"
+    ],
+    "ip_and_matters": [
+      "How does the invention disclosure and patent evaluation process work?",
+      "What is our claim chart and infringement strategy in the NovaGen patent dispute?",
+      "How do we respond to trademark infringement and domain cybersquatting?"
+    ]
+  }
+}
