@@ -6,7 +6,11 @@
       "What contracts do we have with Quanta Instruments?",
       "Which contracts are currently active?",
       "What is the total value of all contracts?",
-      "Which contracts are expiring in 2027?"
+      "Which contracts are expiring in 2027?",
+      "How many contracts are under review?",
+      "How many contracts are active?",
+      "What is the total contract value?",
+      "Count contracts by status"
     ],
     "litigation": [
       "Show me all litigation cases",

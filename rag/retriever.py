@@ -76,22 +76,132 @@ class DocumentRetriever:
  
 
  def semantic_route_selection(self,user_query:str)->str:
+    query = user_query.lower()
+    document_signals = [
+        "clause library", "non-solicitation", "standard position",
+        "acceptable fallback", "policy", "procedure", "guide",
+        "playbook", "registered trademark", "patent",
+        "data protection", "privacy", "legal hold",
+        "clause ", "section ",
+    ]
+    sql_signals = [
+        "how many", "count", "total", "sum", "average",
+        "currently active", "under review", "expiring",
+        "upcoming hearings", "open cases", "litigation cases",
+    ]
+    contract_signals = ["contract", "agreement", "vendor", "nda", "clause"]
+    litigation_signals = ["litigation", "lawsuit", "case", "claim", "hearing"]
+    if any(signal in query for signal in document_signals):
+        return "document_rag"
+    if any(signal in query for signal in sql_signals) and (
+        any(signal in query for signal in contract_signals)
+        or any(signal in query for signal in litigation_signals)
+    ):
+        return "sql_rag"
     sql_rag_route=Route(name="sql_rag",utterances=self.utterances["sql_utterance"])
     document_rag_route=Route(name="document_rag",utterances=self.utterances["vector_utterances"])
     router=IndexedRouter(encoder=self.encoder,routes=[sql_rag_route,document_rag_route])
-    selected_route=router(query=user_query).name
-    print(selected_route)
-    return selected_route
-         
+    return router(query=user_query).name
+
+ def detect_document_collection_intent(self, user_query: str) -> list[str]:
+    query = user_query.lower()
+    keywords = {
+        "contracts": ["contract", "agreement", "nda", "clause", "indemnity"],
+        "litigation": ["litigation", "lawsuit", "case", "hearing", "settlement", "arbitration"],
+        "compliance": ["compliance", "bribery", "dpdp", "data fiduciary", "upsii", "upsi"],
+        "ip": ["patent", "trademark", "ip ", "invention", "copyright", "cybersquatting"],
+    }
+    return [collection for collection, terms in keywords.items() if any(term in query for term in terms)]
+
+ def detect_target_matter(self, user_query: str) -> str | None:
+    query = user_query.lower()
+    matter_aliases = {
+        "MTR-017": ("project falcon", "falcon", "mtr-017"),
+        "MTR-023": ("project harbor", "harbor", "mtr-023"),
+        "MTR-031": ("project meridian", "meridian", "mtr-031"),
+        "MTR-044": ("novagen", "nova gen", "mtr-044"),
+    }
+    for matter_id, aliases in matter_aliases.items():
+        if any(alias in query for alias in aliases):
+            return matter_id
+    return None
  
+ def detect_sql_table_intent(self, user_query: str) -> list[str]:
+    """
+    Detect which SQL tables the user query likely targets.
+    Returns list of table names the query appears to ask about.
+    """
+    query_lower = user_query.lower()
+    
+    # Keywords for contracts_register
+    contract_keywords = [
+        "contract", "agreement", "clause", "nda", "terms", 
+        "liability", "indemnity", "warranty", "risk", "expir",
+        "negotiat", "amendment", "amendment", "review"
+    ]
+    
+    # Keywords for litigation_cases
+    litigation_keywords = [
+        "litigation", "case", "lawsuit", "claim", "dispute",
+        "hearing", "arbitration", "settlement", "judgment",
+        "forum", "exposure", "trial", "appeal", "damages"
+    ]
+    
+    detected_tables = []
+    
+    if any(keyword in query_lower for keyword in contract_keywords):
+        detected_tables.append("contracts_register")
+    
+    if any(keyword in query_lower for keyword in litigation_keywords):
+        detected_tables.append("litigation_cases")
+    
+    return detected_tables
+ 
+ def check_role_sql_access(self, user_role: str, detected_tables: list[str]) -> tuple[bool, list[str]]:
+    """
+    Check if user role has access to all detected SQL tables.
+    Returns (has_access: bool, accessible_tables: list[str])
+    """
+    if user_role == "general_counsel":
+        accessible = ["litigation_cases"]
+        return all(table in accessible for table in detected_tables), accessible
+    elif user_role == "corporate_counsel":
+        # corporate_counsel can only access contracts_register
+        accessible = ["contracts_register"]
+        # Check if query asks about inaccessible litigation_cases
+        has_all = all(table in accessible for table in detected_tables)
+        return has_all, accessible
+    else:
+        # Other roles don't have SQL RAG access at all
+        return False, []
+
  def hybrid_search(self,user:User,search_query:str):
        
        current_user_roles=[user.role]
        current_user_matter=user.matters
        selected_route=self.semantic_route_selection(search_query)
        if selected_route=="document_rag": 
-          
         current_user_collection_access:list[str]=self.ROLE_COLLECTIONS.get(user.role,[])
+        target_matter = self.detect_target_matter(search_query)
+        if target_matter and "*" not in current_user_matter and target_matter not in current_user_matter:
+            return (
+                "I couldn't find anything relevant in the documents you are authorised to access.",
+                [],
+                "hybrid_rag",
+                "no_accessible_results",
+            )
+        detected_collections = self.detect_document_collection_intent(search_query)
+        if detected_collections and any(
+            collection not in current_user_collection_access
+            for collection in detected_collections
+        ):
+            allowed = ", ".join(current_user_collection_access)
+            return (
+                f"As {user.role}, you can access only these document collections: {allowed}.",
+                [],
+                "hybrid_rag",
+                "role_restricted",
+            )
         conditions = [
             FieldCondition(
                 key="metadata.access_roles",
@@ -113,7 +223,7 @@ class DocumentRetriever:
         re_ranking_retrievar=ContextualCompressionRetriever(base_compressor=self.re_ranker,base_retriever=broad_retrievar)
         results=re_ranking_retrievar.invoke(search_query)
         if not results:
-         return "I couldn't find anything relevant in the documents you are authorised to access.",[]
+         return "I couldn't find anything relevant in the documents you are authorised to access.",[], "hybrid_rag", "no_accessible_results"
         context="\n\n".join(doc.page_content for doc in results)
         sources = [
             {
@@ -128,7 +238,6 @@ class DocumentRetriever:
           
           RULES:
           - Write in natural conversational paragraphs.
-          - Avoid bullets, headings and field labels unless requested.
           - Synthesize relevant information across retrieved chunks.
           - Preserve names, dates, figures and original meaning.
           - Never invent facts or fill gaps using general knowledge.
@@ -143,15 +252,28 @@ class DocumentRetriever:
         vector_chain=document_rag_prompt|self.llm|StrOutputParser()
         answer=vector_chain.invoke({"user_query":search_query,
                                     "context":context})
-        return answer,sources
+        return answer, sources, "hybrid_rag", "ok"
 
        elif selected_route=="sql_rag": 
-        if user.role in ["corporate_counsel","general_counsel"]:
-         return self.sql_rag(search_query,user.role,user.matters) 
-        else:
-         return "Sorry, you don't have required access to get this information.",[]
+        if user.role not in ["corporate_counsel","general_counsel"]:
+            return "Sorry, you don't have access to SQL analytics. I can only answer questions using the available documents.", [], "sql_rag", "role_restricted"
+        
+        # Detect which SQL tables the query targets
+        detected_tables = self.detect_sql_table_intent(search_query)
+        
+        # Check if user has access to those tables
+        has_access, accessible_tables = self.check_role_sql_access(user.role, detected_tables)
+        
+        if not has_access and detected_tables:
+            # User is asking about tables they can't access
+            tables_str = ", ".join(accessible_tables) if accessible_tables else "contracts data"
+            return f"I can only answer SQL questions about {tables_str}. That query targets tables outside your access.", [], "sql_rag", "role_restricted"
+        
+        # User has access, proceed with SQL RAG
+        answer, sources = self.sql_rag(search_query, user.role, user.matters)
+        return answer, sources, "sql_rag", "ok"
        else:
-        return "Sorry, I cannot understand the question.",[]
+         return "Sorry, I cannot understand the question.", [], "hybrid_rag", "no_accessible_results"
        
 
 
