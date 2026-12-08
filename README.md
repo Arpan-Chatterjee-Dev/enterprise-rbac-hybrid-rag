@@ -169,7 +169,9 @@ Result: `role_restricted`. The compliance officer role can use only the `complia
 **3. Corporate counsel asks for litigation SQL** (`adv.rao`)
 
 Question: _How many litigation cases are currently open?_
-Result: `role_restricted` with the message _"As corporate_counsel, you can run analytical queries only on: contracts_register."_ This result was observed through the API; there is no screenshot for it.
+Result: `role_restricted` with the message _"As corporate_counsel, you can run analytical queries only on: contracts_register."_
+
+![adv.rao is role restricted from litigation SQL](docs/screenshots/03b-role-corporate-litigation-sql.png)
 
 ### Matter-based blocks (same role, different matters)
 
