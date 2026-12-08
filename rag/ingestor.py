@@ -2,6 +2,7 @@ print("starting ingestion", flush=True)
 from pathlib import Path
 
 from dotenv import load_dotenv
+from qdrant_client.http.models import Filter,FieldCondition,MatchAny
 from langchain_qdrant import RetrievalMode
 from pandas import Series
 from qdrant_client.http.models import Distance,VectorParams,SparseVectorParams,Modifier
@@ -62,9 +63,13 @@ class DocumentIngestor:
         
         heading_list=doc.metadata["dl_meta"]["headings"]
         heading=">".join(heading_list) if heading_list else "" 
+        # Docling's contextualized chunk text already starts with the parent headings; the document title
+        # is added so every chunk carries document-level context (dense, BM25 and reranker all see it).
         content=doc.page_content
-        self.customized_chunk_texts.append(Document(page_content=f"{heading}\n\n{content}",
+        title=Path(data["source_document"]).stem.replace("_"," ")
+        self.customized_chunk_texts.append(Document(page_content=f"{title}\n{content}",
                                                 metadata={"source_document": data["source_document"],
+                                                          "document_title":title,
                                                           "section_title":heading,
                                                           "original_text":content,
                                                           "access_roles":data["access_roles"],
@@ -75,8 +80,12 @@ class DocumentIngestor:
         
 
  def create_embedding(self,customized_chunk_texts)->int:
-   for field in ["metadata.collection","metadata.matter_id","metadata.access_roles"]:
+   for field in ["metadata.collection","metadata.matter_id","metadata.access_roles","metadata.source_document","metadata.doc_id"]:
     self.client.create_payload_index(collection_name=self.collection_name,field_name=field,field_schema="keyword")
+   # Re-ingesting a document replaces its chunks instead of appending duplicates.
+   doc_ids=sorted({doc.metadata["doc_id"] for doc in customized_chunk_texts})
+   self.client.delete(collection_name=self.collection_name,
+                      points_selector=Filter(must=[FieldCondition(key="metadata.doc_id",match=MatchAny(any=doc_ids))]))
    ids=self.vector_store.add_documents(customized_chunk_texts)
    return len(ids)
 

@@ -64,11 +64,7 @@
     "doc_id": "VLH-CON-001",
     "path": "documents/contracts/Contract_Review_Playbook.pdf",
     "collection": "contracts",
-    "access_roles": [
-      "corporate_counsel",
-      "paralegal",
-      "general_counsel"
-    ],
+    "access_roles": ["corporate_counsel", "paralegal", "general_counsel"],
     "matter_id": "NONE",
     "format": "pdf"
   },
@@ -77,11 +73,7 @@
     "doc_id": "VLH-CON-002",
     "path": "documents/contracts/Vendor_MSA_Template.pdf",
     "collection": "contracts",
-    "access_roles": [
-      "corporate_counsel",
-      "paralegal",
-      "general_counsel"
-    ],
+    "access_roles": ["corporate_counsel", "paralegal", "general_counsel"],
     "matter_id": "NONE",
     "format": "pdf"
   },
@@ -90,11 +82,7 @@
     "doc_id": "VLH-CON-003",
     "path": "documents/contracts/NDA_Clause_Library.md",
     "collection": "contracts",
-    "access_roles": [
-      "corporate_counsel",
-      "paralegal",
-      "general_counsel"
-    ],
+    "access_roles": ["corporate_counsel", "paralegal", "general_counsel"],
     "matter_id": "NONE",
     "format": "md"
   },
@@ -103,10 +91,7 @@
     "doc_id": "VLH-MTR-017",
     "path": "documents/contracts/Project_Falcon_Due_Diligence_Memo.pdf",
     "collection": "contracts",
-    "access_roles": [
-      "corporate_counsel",
-      "general_counsel"
-    ],
+    "access_roles": ["corporate_counsel", "general_counsel"],
     "matter_id": "MTR-017",
     "format": "pdf"
   },
@@ -115,10 +100,7 @@
     "doc_id": "VLH-LIT-001",
     "path": "documents/litigation/Litigation_Hold_and_Discovery_Procedure.pdf",
     "collection": "litigation",
-    "access_roles": [
-      "litigation_counsel",
-      "general_counsel"
-    ],
+    "access_roles": ["litigation_counsel", "general_counsel"],
     "matter_id": "NONE",
     "format": "pdf"
   },
@@ -127,10 +109,7 @@
     "doc_id": "VLH-LIT-002",
     "path": "documents/litigation/Court_Filing_and_Limitation_Guide.pdf",
     "collection": "litigation",
-    "access_roles": [
-      "litigation_counsel",
-      "general_counsel"
-    ],
+    "access_roles": ["litigation_counsel", "general_counsel"],
     "matter_id": "NONE",
     "format": "pdf"
   },
@@ -139,10 +118,7 @@
     "doc_id": "VLH-LIT-003",
     "path": "documents/litigation/Settlement_Authority_Matrix.pdf",
     "collection": "litigation",
-    "access_roles": [
-      "litigation_counsel",
-      "general_counsel"
-    ],
+    "access_roles": ["litigation_counsel", "general_counsel"],
     "matter_id": "NONE",
     "format": "pdf"
   },
@@ -151,10 +127,7 @@
     "doc_id": "VLH-MTR-031",
     "path": "documents/litigation/Meridian_Arbitration_Strategy_Memo.pdf",
     "collection": "litigation",
-    "access_roles": [
-      "litigation_counsel",
-      "general_counsel"
-    ],
+    "access_roles": ["litigation_counsel", "general_counsel"],
     "matter_id": "MTR-031",
     "format": "pdf"
   },
@@ -163,10 +136,7 @@
     "doc_id": "VLH-COM-001",
     "path": "documents/compliance/Anti_Bribery_and_Corruption_Policy.pdf",
     "collection": "compliance",
-    "access_roles": [
-      "compliance_officer",
-      "general_counsel"
-    ],
+    "access_roles": ["compliance_officer", "general_counsel"],
     "matter_id": "NONE",
     "format": "pdf"
   },
@@ -175,10 +145,7 @@
     "doc_id": "VLH-COM-002",
     "path": "documents/compliance/Data_Protection_DPDP_Compliance_Guide.pdf",
     "collection": "compliance",
-    "access_roles": [
-      "compliance_officer",
-      "general_counsel"
-    ],
+    "access_roles": ["compliance_officer", "general_counsel"],
     "matter_id": "NONE",
     "format": "pdf"
   },
@@ -187,10 +154,7 @@
     "doc_id": "VLH-COM-003",
     "path": "documents/compliance/Insider_Trading_Code.pdf",
     "collection": "compliance",
-    "access_roles": [
-      "compliance_officer",
-      "general_counsel"
-    ],
+    "access_roles": ["compliance_officer", "general_counsel"],
     "matter_id": "NONE",
     "format": "pdf"
   },
@@ -199,10 +163,7 @@
     "doc_id": "VLH-MTR-023",
     "path": "documents/compliance/Project_Harbor_Investigation_Interim_Report.pdf",
     "collection": "compliance",
-    "access_roles": [
-      "compliance_officer",
-      "general_counsel"
-    ],
+    "access_roles": ["compliance_officer", "general_counsel"],
     "matter_id": "MTR-023",
     "format": "pdf"
   },
@@ -237,10 +198,7 @@
     "doc_id": "VLH-MTR-044",
     "path": "documents/ip/NovaGen_Patent_Dispute_Strategy_Note.pdf",
     "collection": "ip",
-    "access_roles": [
-      "litigation_counsel",
-      "general_counsel"
-    ],
+    "access_roles": ["litigation_counsel", "general_counsel"],
     "matter_id": "MTR-044",
     "format": "pdf"
   }

@@ -56,6 +56,21 @@ function roleLabel(role: string) {
   return role.replaceAll("_", " ");
 }
 
+// One card per document, listing each cited section once.
+function groupSources(sources: Source[]) {
+  const groups = new Map<string, { source_document: string; collection: string; sections: string[] }>();
+  for (const source of sources) {
+    const group = groups.get(source.source_document) ?? {
+      source_document: source.source_document,
+      collection: source.collection,
+      sections: [],
+    };
+    if (!group.sections.includes(source.section_title)) group.sections.push(source.section_title);
+    groups.set(source.source_document, group);
+  }
+  return [...groups.values()];
+}
+
 export default function Home() {
   const [token, setToken] = useState("");
   const [me, setMe] = useState<MeResponse | null>(null);
@@ -203,7 +218,9 @@ export default function Home() {
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-950 font-bold text-white">V</div>
             <div>
               <p className="font-semibold text-slate-950">CounselBot</p>
-              <p className="text-xs text-slate-500">{me.display_name}</p>
+              <p className="text-xs text-slate-500">
+                {me.display_name} · <span className="font-mono">{me.username}</span>
+              </p>
             </div>
           </div>
           <button type="button" onClick={logout} className="rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Sign out</button>
@@ -274,10 +291,15 @@ export default function Home() {
                       <div className="mt-5 border-t border-slate-100 pt-4">
                         <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">Sources</p>
                         <div className="grid gap-2">
-                          {message.response.sources.map((source, index) => (
-                            <div key={`${source.source_document}-${source.section_title}-${index}`} className="rounded-xl bg-slate-50 px-3 py-2">
-                              <p className="text-sm font-medium text-slate-800">{source.source_document}</p>
-                              <p className="mt-1 text-xs text-slate-500">{source.section_title} · {source.collection}</p>
+                          {groupSources(message.response.sources).map((group) => (
+                            <div key={group.source_document} className="rounded-xl bg-slate-50 px-3 py-2">
+                              <p className="text-sm font-medium text-slate-800">{group.source_document}</p>
+                              <p className="mt-1 text-xs text-slate-500">{group.collection}</p>
+                              <ul className="mt-1 list-disc pl-5 text-xs text-slate-500">
+                                {group.sections.map((section) => (
+                                  <li key={section}>{section}</li>
+                                ))}
+                              </ul>
                             </div>
                           ))}
                         </div>

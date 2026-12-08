@@ -1,6 +1,6 @@
 {
-  "sql_rag": {
-    "contracts": [
+  "sql": {
+    "contracts_register": [
       "Show me all contracts",
       "Find contracts with Dhruva Chemicals",
       "What contracts do we have with Quanta Instruments?",
@@ -8,43 +8,63 @@
       "What is the total value of all contracts?",
       "Which contracts are expiring in 2027?",
       "How many contracts are under review?",
-      "How many contracts are active?",
-      "What is the total contract value?",
-      "Count contracts by status"
+      "Count contracts by status",
+      "Which high risk contracts auto-renew?"
     ],
-    "litigation": [
+    "litigation_cases": [
       "Show me all litigation cases",
       "Find details of case CASE-2025-003",
       "Which litigation cases are currently open?",
       "What is the total claim amount across all cases?",
-      "Which cases have upcoming hearings?"
+      "Which cases have upcoming hearings?",
+      "How many litigation cases are open?",
+      "Count cases by forum",
+      "Which cases carry the highest exposure?"
     ]
   },
-  "vector_rag": {
-    "legal_requests_and_escalation": [
+  "documents": {
+    "general": [
       "How do I raise a legal request and why shouldn't I use email?",
       "What is the standard and urgent turnaround time for a contract review?",
-      "When should I escalate a matter to the General Counsel?"
-    ],
-    "privilege_and_confidentiality": [
+      "When should I escalate a matter to the General Counsel?",
       "What does attorney-client privilege mean and how can it be waived?",
       "How do ethical walls work on sensitive matter teams?",
-      "Why can't I access files for a restricted legal matter?"
-    ],
-    "retention_and_holds": [
+      "Why can't I access files for a restricted legal matter?",
       "What is a legal hold and what must I do when I receive one?",
       "How long are executed contracts and litigation files retained?",
-      "Does a legal hold override normal document deletion schedules?"
+      "Does a legal hold override normal document deletion schedules?",
+      "What does the Code of Business Conduct say about gifts and hospitality?",
+      "What does the legal department handbook say about how requests are handled?"
     ],
-    "data_protection_and_compliance": [
+    "contracts": [
+      "What is our standard position on limitation of liability in vendor contracts?",
+      "What does Clause 12.1 of the vendor MSA say about the liability cap?",
+      "What are the acceptable fallback positions in the NDA clause library?",
+      "What is the standard position on non-solicitation of employees in an NDA?",
+      "Who must approve deviations from the contract review playbook?",
+      "What are the service level and payment terms in the vendor MSA template?",
+      "What are the due diligence findings and proposed SPA protections for the Aurelia acquisition?"
+    ],
+    "litigation": [
+      "What is the settlement approval authority matrix?",
+      "Who can approve a settlement above the delegated authority?",
+      "What is the litigation hold and discovery procedure?",
+      "What are the court filing deadlines and limitation periods?",
+      "What are the recommendations in the Meridian arbitration strategy memo?"
+    ],
+    "compliance": [
       "What are Veridian's obligations as a Data Fiduciary under the DPDP Act?",
       "What are the red flags under the Anti-Bribery and Corruption Policy?",
-      "What counts as unpublished price-sensitive information (UPSI)?"
+      "What counts as unpublished price-sensitive information (UPSI)?",
+      "What is the trading window and pre-clearance requirement under the Insider Trading Code?",
+      "What are the interim findings of the Project Harbor investigation?"
     ],
-    "ip_and_matters": [
+    "ip": [
       "How does the invention disclosure and patent evaluation process work?",
       "What is our claim chart and infringement strategy in the NovaGen patent dispute?",
-      "How do we respond to trademark infringement and domain cybersquatting?"
+      "How do we respond to trademark infringement and domain cybersquatting?",
+      "Which patents are in our portfolio?",
+      "What are Veridian's registered trademarks?"
     ]
   }
 }

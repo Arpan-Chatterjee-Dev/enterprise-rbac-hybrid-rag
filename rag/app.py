@@ -98,14 +98,7 @@ def load_users()->{str,User}:
 
 def load_utterances()->dict:
     with open(PROJECT_DIR / "rag"/ "utterances.json", "r", encoding="utf-8") as f:
-     data = json.load(f)
-    sql_utterances = [
-    u for category in data["sql_rag"].values() for u in category
-    ]
-    vector_utterances = [
-    u for category in data["vector_rag"].values() for u in category
-  ]
-    return {"sql_utterance":sql_utterances,"vector_utterances":vector_utterances}
+     return json.load(f)
        
 @asynccontextmanager
 async def setup(app:FastAPI):
@@ -127,7 +120,7 @@ async def setup(app:FastAPI):
                retrieval_mode=RetrievalMode.HYBRID,
                sparse_vector_name=SPARSE_VECTOR_NAME,
            )
- app.state.utterances=load_utterances()
+ app.state.retriever=DocumentRetriever(app.state.client,app.state.vector_store,load_utterances())
  yield
  app.state.client.close()
 app= FastAPI(lifespan=setup) 
@@ -192,13 +185,8 @@ def login(payload: LoginRequest):
 
 @app.post("/chat")
 def chat(payload: ChatRequest, current_user: User = Depends(get_current_user)):
-    retriever = DocumentRetriever(
-        app.state.client,
-        app.state.vector_store,
-        app.state.utterances,
-    )
     try:
-        answer, sources, retrieval_type, access_status = retriever.hybrid_search(
+        answer, sources, retrieval_type, access_status = app.state.retriever.hybrid_search(
             current_user,
             payload.question,
         )
@@ -243,14 +231,8 @@ def get_current_user_info(current_user: User = Depends(get_current_user)):
         current_user.role,
         [],
     )
-    can_access_sql_rag = current_user.role in ["general_counsel", "corporate_counsel"]
-    sql_tables = (
-        ["litigation_cases"]
-        if current_user.role == "general_counsel"
-        else ["contracts_register"]
-        if current_user.role == "corporate_counsel"
-        else []
-    )
+    sql_tables = DocumentRetriever.ROLE_SQL_TABLES.get(current_user.role, [])
+    can_access_sql_rag = bool(sql_tables)
     return {
         "username": current_user.username,
         "display_name": current_user.display_name,
