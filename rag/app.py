@@ -9,7 +9,7 @@ from langchain_huggingface.embeddings import HuggingFaceEmbeddings
 from fastapi import FastAPI, Depends, HTTPException, status, Request
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field,ConfigDict
 import logging
 import time
 from datetime import datetime, timedelta, timezone
@@ -159,6 +159,7 @@ class LoginRequest(BaseModel):
 
 
 class ChatRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     question: str = Field(min_length=1, max_length=5000)
 
 
@@ -272,9 +273,17 @@ def ingest(current_user: User = Depends(get_current_user)):
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Only general_counsel may ingest documents",
         )
-    ingestor = DocumentIngestor(
-        app.state.client,
-        app.state.dense_embedder,
-        app.state.vector_store,
-    )
-    return ingestor.ingest_legal_docs()
+    try:
+        ingestor = DocumentIngestor(
+            app.state.client,
+            app.state.dense_embedder,
+            app.state.vector_store,
+        )
+        chunk_ingested = ingestor.ingest_legal_docs()
+        return {"chunks_ingested": chunk_ingested}
+    except Exception as e:
+        logger.error("Error ingesting documents: %s", str(e))
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to ingest documents",
+        )

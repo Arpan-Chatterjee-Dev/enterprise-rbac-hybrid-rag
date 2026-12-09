@@ -89,14 +89,12 @@ class DocumentIngestor:
    ids=self.vector_store.add_documents(customized_chunk_texts)
    return len(ids)
 
- def ingest_legal_docs(self)->int:  
-    try:
-        manifest=pd.read_json(self.DOC_PATH / "manifest.json")
-        for _,item in manifest.iterrows():
-         if item["path"]:    
-          self.read_legal_dataset(item,str(self.DOC_PATH / item["path"]))
-        return self.create_embedding(self.customized_chunk_texts)
-    except Exception as e:
-        print("Error occurred during document ingestion",e)
+ def ingest_legal_docs(self)->int:
+    manifest=pd.read_json(self.DOC_PATH / "manifest.json")
+    for _,item in manifest.iterrows():
+      if item["path"]:    
+       self.read_legal_dataset(item,str(self.DOC_PATH / item["path"]))
+    return self.create_embedding(self.customized_chunk_texts)
+   
 
  
