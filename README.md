@@ -125,7 +125,8 @@ Rank of the document that holds the answer in each method's top 10 (1 = best), r
 - `GET /collections/{role}`: returns document collections for a role.
 - `GET /health`: public health check.
 - `POST /chat`: accepts only JSON `{ "question" }`; identity is taken from the JWT.
-- `POST /ingest`: rebuilds the vector store from `manifest.json`; `general_counsel` only.
+- `POST /ingest`: rebuilds the vector store from `manifest.json`; `general_counsel` only. Returns '{"chunk ingested":n}', or a 500 error if
+  ingestion fails
 
 `/chat` returns:
 
